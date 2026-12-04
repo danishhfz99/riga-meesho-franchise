@@ -154,6 +154,26 @@ footer{margin-top:60px;color:var(--mute);font-size:13px;text-align:center}
 .catc .s{font-size:13.5px;color:var(--mute);line-height:1.7}
 .catc .s b{color:var(--ink)}
 .catc svg{flex:none}
+/* FORECAST */
+.fcbar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-bottom:18px}
+.fin{font:600 10.5px Unbounded;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);display:flex;gap:8px;align-items:center}
+.fin input,input.stk{font:700 14px "DM Sans";width:84px;min-height:34px;padding:0 10px;border-radius:12px;border:1px solid var(--line);color:var(--ink);background:#fff}
+input.stk{width:78px;text-align:right}
+input.stk.trd{width:132px;text-align:left;font-size:12.5px;min-height:30px;margin-top:4px;padding:0 6px}
+.fin input:focus-visible,input.stk:focus-visible{outline:3px solid var(--red2);outline-offset:1px}
+.fck{margin-bottom:22px}
+.fck .kpi{opacity:1;transform:none}
+.fck .kpi::before{transform:scaleX(1)}
+.fck .kpi .v{font-size:clamp(18px,1.7vw,24px);margin-top:2px}
+.dlw{line-height:1.1;margin-top:4px}
+.dl{font:700 11.5px "DM Sans";white-space:nowrap;font-variant-numeric:tabular-nums}
+.dl.up{color:var(--ok)} .dl.dn{color:var(--bad)} .dl.flat{color:#b3a5a8;font-weight:600}
+td .dlw{margin:0 0 2px}
+td.bad{color:var(--bad);font-weight:700} td.good{color:var(--ok);font-weight:700}
+tr.sel td{background:var(--pale)}
+.fcnote{font-size:14px;color:var(--mute);margin-top:10px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 26px;font-size:14.5px}
+.how b{color:var(--red)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal,.kpi,h1 .ch,.month .ch,.eyebrow,.meta{opacity:1!important;transform:none!important;filter:none!important}.month path{stroke-dashoffset:0}}
 </style>
 </head>
@@ -301,10 +321,52 @@ footer{margin-top:60px;color:var(--mute);font-size:13px;text-align:center}
   </div>
 </div>
 
-<div class="sec reveal"><span class="num">07</span><h3>What the data <span class="serif">is telling us</span></h3><span class="lineg"></span></div>
+<div id="fcAll">
+<div class="sec reveal"><span class="num">07</span><h3>The <span class="serif" id="fcMonths">forecast</span></h3><span class="lineg"></span></div>
+<div class="grid">
+  <div class="card c12 reveal" style="background:var(--card2)"><p style="margin:0;font-size:15px" id="fcIntro"></p></div>
+  <div class="card c12 reveal">
+    <div class="fcbar">
+      <div class="fg" id="fcScen"><span>Scenario</span></div>
+      <label class="fin">Shop ratings now <input type="number" id="fcR" min="1" step="1"></label>
+      <label class="fin">Restock time (days) <input type="number" id="fcLead" min="0" step="1"></label>
+    </div>
+    <p class="fcnote" id="fcDelta" style="margin:-6px 0 12px"></p>
+    <div class="kpis fck" id="fcKpis"></div>
+    <h2>Daily orders: what happened, and what is coming</h2>
+    <p class="q">Solid bars are real orders. Light bars are the forecast for the chosen scenario. The dashed lines show the cautious and strong cases, so you can see the range.</p>
+    <div class="legend"><span><i style="background:var(--ad)"></i>Ad orders</span><span><i style="background:var(--org)"></i>Organic orders</span><span><i style="background:#e3aab3"></i>Forecast: ads</span><span><i style="background:#d9d0cc"></i>Forecast: organic</span><span><i style="background:none;border-top:2px dashed var(--ink);border-radius:0;height:0"></i>Cautious / strong</span></div>
+    <div id="fcChart"></div>
+  </div>
+  <div class="card c6 reveal">
+    <h2>The ratings flywheel</h2>
+    <p class="q">More orders → more ratings → better ranking → more organic orders. This is how fast your shop ratings grow in each scenario.</p>
+    <div id="fcRate"></div>
+    <div class="bellnote" id="fcRateN"></div>
+  </div>
+  <div class="card c6 reveal">
+    <h2>Month by month</h2>
+    <p class="q">All three scenarios. The chosen one is shaded.</p>
+    <div id="fcMonth" style="overflow-x:auto"></div>
+    <p class="fcnote">Value uses the supplier price from the Meesho file, the same as the rest of this page. <b>Kept</b> means after cancellations and RTO.</p>
+  </div>
+  <div class="card c12 reveal">
+    <h2>Stock plan</h2>
+    <p class="q" id="fcStockQ"></p>
+    <div id="fcStock" style="overflow-x:auto"></div>
+    <p class="fcnote" id="fcStockN"></p>
+  </div>
+  <div class="card c12 reveal" style="background:var(--card2)">
+    <h2>How this forecast works</h2>
+    <div class="how" style="margin-top:12px" id="fcHow"></div>
+  </div>
+</div>
+</div>
+
+<div class="sec reveal"><span class="num" id="numIns">08</span><h3>What the data <span class="serif">is telling us</span></h3><span class="lineg"></span></div>
 <div class="ins reveal" id="insights"></div>
 
-<div class="sec reveal"><span class="num">08</span><h3>The <span class="serif">ledger</span></h3><span class="lineg"></span></div>
+<div class="sec reveal"><span class="num" id="numLed">09</span><h3>The <span class="serif">ledger</span></h3><span class="lineg"></span></div>
 <div class="grid">
   <div class="card c12 reveal">
     <details open><summary>SKU table</summary><div id="tblSku" style="overflow-x:auto"></div></details>
@@ -328,9 +390,13 @@ footer{margin-top:60px;color:var(--mute);font-size:13px;text-align:center}
 </div>
 
 <script>
-const DEFAULT_ROWS = [["2026-12-01","Ad","SHIPPED","Nagaland","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Maharashtra","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Uttar Pradesh","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Haryana","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Maharashtra","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Delhi","RE22-G",89,1],["2026-12-01","Organic","SHIPPED","West Bengal","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Maharashtra","RE77-G",265,1],["2026-12-01","Ad","CANCELLED","Kerala","RB17-G",160,1],["2026-12-01","Organic","SHIPPED","Telangana","RE15-G",80,1],["2026-12-01","Ad","SHIPPED","Puducherry","RE77-G",265,1],["2026-12-01","Ad","SHIPPED","Uttar Pradesh","RE78-G",365,1],["2026-12-01","Organic","SHIPPED","Andhra Pradesh","RP24-G",100,1],["2026-12-01","Ad","RTO_LOCKED","Dadra \u0026 Nagar Haveli \u0026 Daman \u0026 Diu","RE80-G",265,1],["2026-12-01","Ad","SHIPPED","Odisha","RE78-G",365,1],["2026-12-01","Ad","DELIVERED","West Bengal","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Karnataka","RB17-G",160,1],["2026-12-01","Ad","SHIPPED","Gujarat","RE22-G",90,1],["2026-12-01","Ad","CANCELLED","Uttar Pradesh","RB17-G",160,1],["2026-12-01","Ad","SHIPPED","Andhra Pradesh","RE22-G",90,1],["2026-12-01","Organic","SHIPPED","Telangana","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Andhra Pradesh","RE22-G",89,1],["2026-12-01","Organic","SHIPPED","Tamil Nadu","RE15-G",80,1],["2026-12-01","Ad","CANCELLED","Karnataka","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Gujarat","RE22-G",90,1],["2026-12-01","Ad","CANCELLED","Telangana","RE22-G",89,1],["2026-12-01","Ad","SHIPPED","Telangana","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Telangana","RE22-G",89,1],["2026-12-01","Ad","SHIPPED","Telangana","RE22-G",89,1],["2026-12-01","Ad","SHIPPED","Maharashtra","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Tamil Nadu","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Madhya Pradesh","RE22-G",89,1],["2026-12-01","Ad","SHIPPED","Delhi","RE22-G",89,1],["2026-12-01","Ad","SHIPPED","Tamil Nadu","RE22-G",90,1],["2026-12-01","Ad","CANCELLED","Karnataka","RE22-G",90,1],["2026-12-01","Ad","CANCELLED","Karnataka","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Tamil Nadu","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Maharashtra","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Uttar Pradesh","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Karnataka","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Kerala","RB16-G",200,1],["2026-12-02","Ad","SHIPPED","Uttar Pradesh","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Uttar Pradesh","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Tamil Nadu","RB16-G",200,1],["2026-12-02","Ad","SHIPPED","Telangana","RB16-G",200,1],["2026-12-02","Ad","SHIPPED","Karnataka","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Tamil Nadu","RB16-G",200,1],["2026-12-02","Ad","SHIPPED","Karnataka","RE22-G",90,1],["2026-12-02","Ad","DELIVERED","West Bengal","RB17-G",160,1],["2026-12-02","Ad","SHIPPED","Maharashtra","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Gujarat","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Rajasthan","RB17-G",160,1],["2026-12-02","Ad","SHIPPED","Tamil Nadu","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Karnataka","RE22-G",90,1],["2026-12-02","Organic","SHIPPED","Telangana","RE80-G",265,1],["2026-12-02","Ad","SHIPPED","Karnataka","RE80-G",265,1],["2026-12-02","Organic","CANCELLED","Kerala","RB19-G",123,1],["2026-12-02","Ad","SHIPPED","Madhya Pradesh","RB16-G",200,1],["2026-12-02","Ad","CANCELLED","Tamil Nadu","RE22-G",90,1],["2026-12-02","Ad","CANCELLED","Uttar Pradesh","RB16-G",200,1],["2026-12-02","Ad","READY_TO_SHIP","Karnataka","RE22-G",90,1],["2026-12-02","Organic","CANCELLED","Gujarat","RB09-G",100,1],["2026-12-02","Ad","SHIPPED","Chhattisgarh","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Gujarat","RE22-G",89,1],["2026-12-02","Ad","SHIPPED","Uttar Pradesh","RE22-G",90,1],["2026-12-02","Ad","READY_TO_SHIP","Gujarat","RE78-G",365,1],["2026-12-02","Ad","SHIPPED","Telangana","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Uttarakhand","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Karnataka","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Tamil Nadu","RB21-G",163,1],["2026-12-02","Ad","CANCELLED","Maharashtra","RE22-G",90,1],["2026-12-02","Ad","CANCELLED","Assam","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Assam","RP24-G",100,1],["2026-12-02","Ad","SHIPPED","Kerala","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","West Bengal","RB09-G",100,1],["2026-12-02","Ad","SHIPPED","West Bengal","RE22-G",90,1],["2026-12-02","Ad","DELIVERED","West Bengal","RP24-G",100,1],["2026-12-02","Ad","SHIPPED","Chandigarh","RB21-G",163,1],["2026-12-02","Ad","CANCELLED","Chandigarh","RB21-G",163,1],["2026-12-02","Ad","SHIPPED","Tamil Nadu","RE15-G",80,1],["2026-12-02","Ad","SHIPPED","Uttar Pradesh","RE22-G",90,1],["2026-12-02","Organic","SHIPPED","Madhya Pradesh","RB16-G",200,1],["2026-12-02","Organic","SHIPPED","Maharashtra","RE15-G",80,1],["2026-12-02","Ad","SHIPPED","Telangana","RE22-G",90,1],["2026-12-02","Organic","READY_TO_SHIP","Tamil Nadu","RB17-G",160,1],["2026-12-02","Ad","SHIPPED","Telangana","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Karnataka","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Karnataka","RE22-G",90,1],["2026-12-02","Ad","HOLD","Maharashtra","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Telangana","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","West Bengal","RE22-G",90,1],["2026-12-03","Ad","SHIPPED","Mizoram","RE22-G",90,1],["2026-12-03","Ad","SHIPPED","Maharashtra","RE22-G",90,1],["2026-12-03","Ad","SHIPPED","Maharashtra","RE22-G",89,1],["2026-12-03","Ad","CANCELLED","Maharashtra","RE22-G",90,1],["2026-12-03","Ad","SHIPPED","Tamil Nadu","RB16-G",200,1],["2026-12-03","Ad","CANCELLED","Rajasthan","RB21-G",163,1],["2026-12-03","Ad","SHIPPED","Kerala","RB09-G",100,1],["2026-12-03","Ad","SHIPPED","West Bengal","RE15-G",80,1],["2026-12-03","Ad","SHIPPED","Karnataka","RE22-G",110,1],["2026-12-03","Organic","SHIPPED","Maharashtra","RE22-G",110,1],["2026-12-03","Ad","CANCELLED","Maharashtra","RB09-G",99,1],["2026-12-03","Ad","CANCELLED","Maharashtra","RB19-G",123,1],["2026-12-03","Ad","READY_TO_SHIP","Assam","RE15-G",80,1],["2026-12-03","Ad","READY_TO_SHIP","West Bengal","RB16-G",200,1],["2026-12-03","Ad","READY_TO_SHIP","Karnataka","RB17-G",160,1],["2026-12-03","Ad","CANCELLED","Rajasthan","RE15-G",80,1],["2026-12-03","Organic","READY_TO_SHIP","Maharashtra","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Tamil Nadu","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Karnataka","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Delhi","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Tamil Nadu","RE77-G",265,1],["2026-12-03","Ad","READY_TO_SHIP","Telangana","RE22-G",110,1],["2026-12-03","Ad","CANCELLED","Gujarat","RE15-G",80,1],["2026-12-03","Ad","READY_TO_SHIP","Odisha","RE15-G",80,1],["2026-12-03","Ad","READY_TO_SHIP","Kerala","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","West Bengal","RB09-G",100,1],["2026-12-03","Ad","READY_TO_SHIP","Andhra Pradesh","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Maharashtra","RE22-G",110,1],["2026-12-03","Organic","READY_TO_SHIP","Maharashtra","RE22-G",110,1],["2026-12-03","Organic","READY_TO_SHIP","Kerala","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Maharashtra","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Madhya Pradesh","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Karnataka","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Telangana","RE22-G",110,1],["2026-12-03","Organic","READY_TO_SHIP","Kerala","RB19-G",123,1],["2026-12-03","Ad","READY_TO_SHIP","Tamil Nadu","RB16-G",200,1],["2026-12-03","Organic","READY_TO_SHIP","Maharashtra","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Madhya Pradesh","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Maharashtra","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Karnataka","RE22-G",110,1],["2026-12-03","Ad","CANCELLED","Uttar Pradesh","RE22-G",110,1]];
+const DEFAULT_ROWS = [["2026-12-01","Ad","SHIPPED","Nagaland","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Maharashtra","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Uttar Pradesh","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Haryana","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Maharashtra","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Delhi","RE22-G",89,1],["2026-12-01","Organic","DELIVERED","West Bengal","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Maharashtra","RE77-G",265,1],["2026-12-01","Ad","CANCELLED","Kerala","RB17-G",160,1],["2026-12-01","Organic","SHIPPED","Telangana","RE15-G",80,1],["2026-12-01","Ad","SHIPPED","Puducherry","RE77-G",265,1],["2026-12-01","Ad","SHIPPED","Uttar Pradesh","RE78-G",365,1],["2026-12-01","Organic","SHIPPED","Andhra Pradesh","RP24-G",100,1],["2026-12-01","Ad","RTO_LOCKED","Dadra \u0026 Nagar Haveli \u0026 Daman \u0026 Diu","RE80-G",265,1],["2026-12-01","Ad","SHIPPED","Odisha","RE78-G",365,1],["2026-12-01","Ad","DELIVERED","West Bengal","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Karnataka","RB17-G",160,1],["2026-12-01","Ad","SHIPPED","Gujarat","RE22-G",90,1],["2026-12-01","Ad","CANCELLED","Uttar Pradesh","RB17-G",160,1],["2026-12-01","Ad","SHIPPED","Andhra Pradesh","RE22-G",90,1],["2026-12-01","Organic","SHIPPED","Telangana","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Andhra Pradesh","RE22-G",89,1],["2026-12-01","Organic","SHIPPED","Tamil Nadu","RE15-G",80,1],["2026-12-01","Ad","CANCELLED","Karnataka","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Gujarat","RE22-G",90,1],["2026-12-01","Ad","CANCELLED","Telangana","RE22-G",89,1],["2026-12-01","Ad","SHIPPED","Telangana","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Telangana","RE22-G",89,1],["2026-12-01","Ad","SHIPPED","Telangana","RE22-G",89,1],["2026-12-01","Ad","SHIPPED","Maharashtra","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Tamil Nadu","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Madhya Pradesh","RE22-G",89,1],["2026-12-01","Ad","SHIPPED","Delhi","RE22-G",89,1],["2026-12-01","Ad","SHIPPED","Tamil Nadu","RE22-G",90,1],["2026-12-01","Ad","CANCELLED","Karnataka","RE22-G",90,1],["2026-12-01","Ad","CANCELLED","Karnataka","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Tamil Nadu","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Maharashtra","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Uttar Pradesh","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Karnataka","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Kerala","RB16-G",200,1],["2026-12-02","Ad","SHIPPED","Uttar Pradesh","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Uttar Pradesh","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Tamil Nadu","RB16-G",200,1],["2026-12-02","Ad","SHIPPED","Telangana","RB16-G",200,1],["2026-12-02","Ad","SHIPPED","Karnataka","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Tamil Nadu","RB16-G",200,1],["2026-12-02","Ad","SHIPPED","Karnataka","RE22-G",90,1],["2026-12-02","Ad","DELIVERED","West Bengal","RB17-G",160,1],["2026-12-02","Ad","SHIPPED","Maharashtra","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Gujarat","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Rajasthan","RB17-G",160,1],["2026-12-02","Ad","SHIPPED","Tamil Nadu","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Karnataka","RE22-G",90,1],["2026-12-02","Organic","SHIPPED","Telangana","RE80-G",265,1],["2026-12-02","Ad","SHIPPED","Karnataka","RE80-G",265,1],["2026-12-02","Organic","CANCELLED","Kerala","RB19-G",123,1],["2026-12-02","Ad","SHIPPED","Madhya Pradesh","RB16-G",200,1],["2026-12-02","Ad","CANCELLED","Tamil Nadu","RE22-G",90,1],["2026-12-02","Ad","CANCELLED","Uttar Pradesh","RB16-G",200,1],["2026-12-02","Ad","READY_TO_SHIP","Karnataka","RE22-G",90,1],["2026-12-02","Organic","CANCELLED","Gujarat","RB09-G",100,1],["2026-12-02","Ad","SHIPPED","Chhattisgarh","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Gujarat","RE22-G",89,1],["2026-12-02","Ad","SHIPPED","Uttar Pradesh","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Gujarat","RE78-G",365,1],["2026-12-02","Ad","SHIPPED","Telangana","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Uttarakhand","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Karnataka","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Tamil Nadu","RB21-G",163,1],["2026-12-02","Ad","CANCELLED","Maharashtra","RE22-G",90,1],["2026-12-02","Ad","CANCELLED","Assam","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Assam","RP24-G",100,1],["2026-12-02","Ad","SHIPPED","Kerala","RE22-G",90,1],["2026-12-02","Ad","DELIVERED","West Bengal","RB09-G",100,1],["2026-12-02","Ad","DELIVERED","West Bengal","RE22-G",90,1],["2026-12-02","Ad","DELIVERED","West Bengal","RP24-G",100,1],["2026-12-02","Ad","SHIPPED","Chandigarh","RB21-G",163,1],["2026-12-02","Ad","CANCELLED","Chandigarh","RB21-G",163,1],["2026-12-02","Ad","SHIPPED","Tamil Nadu","RE15-G",80,1],["2026-12-02","Ad","SHIPPED","Uttar Pradesh","RE22-G",90,1],["2026-12-02","Organic","SHIPPED","Madhya Pradesh","RB16-G",200,1],["2026-12-02","Organic","SHIPPED","Maharashtra","RE15-G",80,1],["2026-12-02","Ad","SHIPPED","Telangana","RE22-G",90,1],["2026-12-02","Organic","READY_TO_SHIP","Tamil Nadu","RB17-G",160,1],["2026-12-02","Ad","SHIPPED","Telangana","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Karnataka","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Karnataka","RE22-G",90,1],["2026-12-02","Ad","HOLD","Maharashtra","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Telangana","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","West Bengal","RE22-G",90,1],["2026-12-03","Ad","SHIPPED","Mizoram","RE22-G",90,1],["2026-12-03","Ad","SHIPPED","Maharashtra","RE22-G",90,1],["2026-12-03","Ad","SHIPPED","Maharashtra","RE22-G",89,1],["2026-12-03","Ad","CANCELLED","Maharashtra","RE22-G",90,1],["2026-12-03","Ad","SHIPPED","Tamil Nadu","RB16-G",200,1],["2026-12-03","Ad","CANCELLED","Rajasthan","RB21-G",163,1],["2026-12-03","Ad","SHIPPED","Kerala","RB09-G",100,1],["2026-12-03","Ad","SHIPPED","West Bengal","RE15-G",80,1],["2026-12-03","Ad","SHIPPED","Karnataka","RE22-G",110,1],["2026-12-03","Organic","SHIPPED","Maharashtra","RE22-G",110,1],["2026-12-03","Ad","CANCELLED","Maharashtra","RB09-G",99,1],["2026-12-03","Ad","CANCELLED","Maharashtra","RB19-G",123,1],["2026-12-03","Ad","SHIPPED","Assam","RE15-G",80,1],["2026-12-03","Ad","SHIPPED","West Bengal","RB16-G",200,1],["2026-12-03","Ad","SHIPPED","Karnataka","RB17-G",160,1],["2026-12-03","Ad","CANCELLED","Rajasthan","RE15-G",80,1],["2026-12-03","Organic","SHIPPED","Maharashtra","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Tamil Nadu","RE22-G",110,1],["2026-12-03","Ad","SHIPPED","Karnataka","RE22-G",110,1],["2026-12-03","Ad","SHIPPED","Delhi","RE22-G",110,1],["2026-12-03","Ad","SHIPPED","Tamil Nadu","RE77-G",265,1],["2026-12-03","Ad","SHIPPED","Telangana","RE22-G",110,1],["2026-12-03","Ad","CANCELLED","Gujarat","RE15-G",80,1],["2026-12-03","Ad","SHIPPED","Odisha","RE15-G",80,1],["2026-12-03","Ad","SHIPPED","Kerala","RE22-G",110,1],["2026-12-03","Ad","SHIPPED","West Bengal","RB09-G",100,1],["2026-12-03","Ad","SHIPPED","Andhra Pradesh","RE22-G",110,1],["2026-12-03","Ad","SHIPPED","Maharashtra","RE22-G",110,1],["2026-12-03","Organic","SHIPPED","Maharashtra","RE22-G",110,1],["2026-12-03","Organic","SHIPPED","Kerala","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Maharashtra","RE22-G",110,1],["2026-12-03","Ad","SHIPPED","Madhya Pradesh","RE22-G",110,1],["2026-12-03","Ad","SHIPPED","Karnataka","RE22-G",110,1],["2026-12-03","Ad","SHIPPED","Telangana","RE22-G",110,1],["2026-12-03","Organic","SHIPPED","Kerala","RB19-G",123,1],["2026-12-03","Ad","SHIPPED","Tamil Nadu","RB16-G",200,1],["2026-12-03","Organic","SHIPPED","Maharashtra","RE22-G",110,1],["2026-12-03","Ad","SHIPPED","Madhya Pradesh","RE22-G",110,1],["2026-12-03","Ad","SHIPPED","Maharashtra","RE22-G",110,1],["2026-12-03","Ad","SHIPPED","Karnataka","RE22-G",110,1],["2026-12-03","Ad","CANCELLED","Uttar Pradesh","RE22-G",110,1],["2026-12-04","Ad","SHIPPED","Tamil Nadu","RE22-G",110,1],["2026-12-04","Ad","READY_TO_SHIP","Maharashtra","RE22-G",110,1],["2026-12-04","Ad","SHIPPED","Gujarat","RB17-G",160,1],["2026-12-04","Ad","SHIPPED","Puducherry","RE22-G",110,1],["2026-12-04","Organic","SHIPPED","Telangana","RE22-G",110,1],["2026-12-04","Organic","SHIPPED","Jammu \u0026 Kashmir","RE22-G",110,1],["2026-12-04","Ad","SHIPPED","Karnataka","RP24-G",100,1],["2026-12-04","Ad","SHIPPED","Telangana","RE22-G",110,1],["2026-12-04","Ad","PENDING","Tamil Nadu","RB19-G",123,1],["2026-12-04","Ad","PENDING","Maharashtra","RB17-G",160,1],["2026-12-04","Ad","PENDING","Himachal Pradesh","RE22-G",110,1],["2026-12-04","Ad","PENDING","Maharashtra","RB16-G",200,1],["2026-12-04","Organic","PENDING","Karnataka","RB10-G",163,1],["2026-12-04","Ad","PENDING","Uttar Pradesh","RB19-G",123,1],["2026-12-04","Organic","PENDING","Kerala","RB19-G",123,1],["2026-12-04","Ad","PENDING","Uttar Pradesh","RE22-G",110,1],["2026-12-04","Ad","PENDING","Gujarat","RE15-G",80,1],["2026-12-04","Organic","PENDING","Maharashtra","RE22-G",110,1],["2026-12-04","Ad","PENDING","Maharashtra","RB09-G",100,1],["2026-12-04","Ad","PENDING","Maharashtra","RE77-G",265,1],["2026-12-04","Ad","PENDING","Uttar Pradesh","RE22-G",110,1],["2026-12-04","Ad","CANCELLED","Tamil Nadu","RB19-G",123,1],["2026-12-04","Ad","PENDING","Jharkhand","RE78-G",365,1],["2026-12-04","Ad","PENDING","Maharashtra","RB17-G",160,1],["2026-12-04","Ad","PENDING","Maharashtra","RE77-G",265,1],["2026-12-04","Ad","PENDING","Andhra Pradesh","RE15-G",80,1],["2026-12-04","Ad","PENDING","Karnataka","RE22-G",110,1],["2026-12-04","Ad","PENDING","Gujarat","RB21-G",163,1],["2026-12-04","Ad","PENDING","Madhya Pradesh","RE15-G",80,1],["2026-12-04","Ad","CANCELLED","West Bengal","RE22-G",110,1],["2026-12-04","Ad","PENDING","Tamil Nadu","RE22-G",110,1],["2026-12-04","Ad","PENDING","Telangana","RE22-G",110,1],["2026-12-04","Organic","PENDING","Telangana","RE22-G",110,1],["2026-12-04","Ad","PENDING","Gujarat","RE22-G",110,1],["2026-12-04","Organic","PENDING","Bihar","RE22-G",110,1],["2026-12-04","Organic","PENDING","Punjab","RB17-G",160,1],["2026-12-04","Ad","PENDING","Punjab","RE22-G",110,1],["2026-12-04","Ad","PENDING","Maharashtra","RE22-G",110,1],["2026-12-04","Ad","PENDING","Karnataka","RE22-G",110,1],["2026-12-04","Ad","PENDING","Haryana","RE22-G",110,1],["2026-12-04","Ad","PENDING","Rajasthan","RE22-G",110,1],["2026-12-04","Organic","PENDING","West Bengal","RB09-G",99,1],["2026-12-04","Ad","PENDING","Madhya Pradesh","RE22-G",110,1],["2026-12-04","Ad","PENDING","Uttar Pradesh","RE22-G",110,1],["2026-12-04","Ad","PENDING","telangana","RE22-G",110,1],["2026-12-04","Ad","PENDING","Delhi","RE22-G",110,1],["2026-12-04","Ad","PENDING","Maharashtra","RE22-G",110,1],["2026-12-04","Ad","PENDING","Telangana","RE22-G",110,1],["2026-12-04","Ad","PENDING","Maharashtra","RE22-G",110,1],["2026-12-04","Ad","PENDING","Maharashtra","RE22-G",110,1],["2026-12-04","Ad","PENDING","Telangana","RE22-G",110,1],["2026-12-04","Ad","PENDING","Karnataka","RE22-G",110,1],["2026-12-04","Ad","PENDING","Tamil Nadu","RB19-G",123,1]];
 const FROM_DATE = "2026-12-01";   /* if set, the page only ever shows orders on/after this date (also for uploaded CSVs) */
-const DEFAULT_LABEL = "Data: Meesho orders · 1 Dec 2026 – 3 Dec 2026 · updated 4 Dec 2026, 2:12 PM";
+const DEFAULT_LABEL = "Data: Meesho orders · 1 Dec 2026 – 4 Dec 2026 · updated 5 Dec 2026, 12:07 AM";
+const PREV_ROWS = [["2026-12-01","Ad","SHIPPED","Nagaland","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Maharashtra","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Uttar Pradesh","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Haryana","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Maharashtra","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Delhi","RE22-G",89,1],["2026-12-01","Organic","SHIPPED","West Bengal","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Maharashtra","RE77-G",265,1],["2026-12-01","Ad","CANCELLED","Kerala","RB17-G",160,1],["2026-12-01","Organic","SHIPPED","Telangana","RE15-G",80,1],["2026-12-01","Ad","SHIPPED","Puducherry","RE77-G",265,1],["2026-12-01","Ad","SHIPPED","Uttar Pradesh","RE78-G",365,1],["2026-12-01","Organic","SHIPPED","Andhra Pradesh","RP24-G",100,1],["2026-12-01","Ad","RTO_LOCKED","Dadra \u0026 Nagar Haveli \u0026 Daman \u0026 Diu","RE80-G",265,1],["2026-12-01","Ad","SHIPPED","Odisha","RE78-G",365,1],["2026-12-01","Ad","DELIVERED","West Bengal","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Karnataka","RB17-G",160,1],["2026-12-01","Ad","SHIPPED","Gujarat","RE22-G",90,1],["2026-12-01","Ad","CANCELLED","Uttar Pradesh","RB17-G",160,1],["2026-12-01","Ad","SHIPPED","Andhra Pradesh","RE22-G",90,1],["2026-12-01","Organic","SHIPPED","Telangana","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Andhra Pradesh","RE22-G",89,1],["2026-12-01","Organic","SHIPPED","Tamil Nadu","RE15-G",80,1],["2026-12-01","Ad","CANCELLED","Karnataka","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Gujarat","RE22-G",90,1],["2026-12-01","Ad","CANCELLED","Telangana","RE22-G",89,1],["2026-12-01","Ad","SHIPPED","Telangana","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Telangana","RE22-G",89,1],["2026-12-01","Ad","SHIPPED","Telangana","RE22-G",89,1],["2026-12-01","Ad","SHIPPED","Maharashtra","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Tamil Nadu","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Madhya Pradesh","RE22-G",89,1],["2026-12-01","Ad","SHIPPED","Delhi","RE22-G",89,1],["2026-12-01","Ad","SHIPPED","Tamil Nadu","RE22-G",90,1],["2026-12-01","Ad","CANCELLED","Karnataka","RE22-G",90,1],["2026-12-01","Ad","CANCELLED","Karnataka","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Tamil Nadu","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Maharashtra","RE22-G",90,1],["2026-12-01","Ad","SHIPPED","Uttar Pradesh","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Karnataka","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Kerala","RB16-G",200,1],["2026-12-02","Ad","SHIPPED","Uttar Pradesh","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Uttar Pradesh","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Tamil Nadu","RB16-G",200,1],["2026-12-02","Ad","SHIPPED","Telangana","RB16-G",200,1],["2026-12-02","Ad","SHIPPED","Karnataka","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Tamil Nadu","RB16-G",200,1],["2026-12-02","Ad","SHIPPED","Karnataka","RE22-G",90,1],["2026-12-02","Ad","DELIVERED","West Bengal","RB17-G",160,1],["2026-12-02","Ad","SHIPPED","Maharashtra","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Gujarat","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Rajasthan","RB17-G",160,1],["2026-12-02","Ad","SHIPPED","Tamil Nadu","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Karnataka","RE22-G",90,1],["2026-12-02","Organic","SHIPPED","Telangana","RE80-G",265,1],["2026-12-02","Ad","SHIPPED","Karnataka","RE80-G",265,1],["2026-12-02","Organic","CANCELLED","Kerala","RB19-G",123,1],["2026-12-02","Ad","SHIPPED","Madhya Pradesh","RB16-G",200,1],["2026-12-02","Ad","CANCELLED","Tamil Nadu","RE22-G",90,1],["2026-12-02","Ad","CANCELLED","Uttar Pradesh","RB16-G",200,1],["2026-12-02","Ad","READY_TO_SHIP","Karnataka","RE22-G",90,1],["2026-12-02","Organic","CANCELLED","Gujarat","RB09-G",100,1],["2026-12-02","Ad","SHIPPED","Chhattisgarh","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Gujarat","RE22-G",89,1],["2026-12-02","Ad","SHIPPED","Uttar Pradesh","RE22-G",90,1],["2026-12-02","Ad","READY_TO_SHIP","Gujarat","RE78-G",365,1],["2026-12-02","Ad","SHIPPED","Telangana","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Uttarakhand","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Karnataka","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Tamil Nadu","RB21-G",163,1],["2026-12-02","Ad","CANCELLED","Maharashtra","RE22-G",90,1],["2026-12-02","Ad","CANCELLED","Assam","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Assam","RP24-G",100,1],["2026-12-02","Ad","SHIPPED","Kerala","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","West Bengal","RB09-G",100,1],["2026-12-02","Ad","SHIPPED","West Bengal","RE22-G",90,1],["2026-12-02","Ad","DELIVERED","West Bengal","RP24-G",100,1],["2026-12-02","Ad","SHIPPED","Chandigarh","RB21-G",163,1],["2026-12-02","Ad","CANCELLED","Chandigarh","RB21-G",163,1],["2026-12-02","Ad","SHIPPED","Tamil Nadu","RE15-G",80,1],["2026-12-02","Ad","SHIPPED","Uttar Pradesh","RE22-G",90,1],["2026-12-02","Organic","SHIPPED","Madhya Pradesh","RB16-G",200,1],["2026-12-02","Organic","SHIPPED","Maharashtra","RE15-G",80,1],["2026-12-02","Ad","SHIPPED","Telangana","RE22-G",90,1],["2026-12-02","Organic","READY_TO_SHIP","Tamil Nadu","RB17-G",160,1],["2026-12-02","Ad","SHIPPED","Telangana","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Karnataka","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Karnataka","RE22-G",90,1],["2026-12-02","Ad","HOLD","Maharashtra","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","Telangana","RE22-G",90,1],["2026-12-02","Ad","SHIPPED","West Bengal","RE22-G",90,1],["2026-12-03","Ad","SHIPPED","Mizoram","RE22-G",90,1],["2026-12-03","Ad","SHIPPED","Maharashtra","RE22-G",90,1],["2026-12-03","Ad","SHIPPED","Maharashtra","RE22-G",89,1],["2026-12-03","Ad","CANCELLED","Maharashtra","RE22-G",90,1],["2026-12-03","Ad","SHIPPED","Tamil Nadu","RB16-G",200,1],["2026-12-03","Ad","CANCELLED","Rajasthan","RB21-G",163,1],["2026-12-03","Ad","SHIPPED","Kerala","RB09-G",100,1],["2026-12-03","Ad","SHIPPED","West Bengal","RE15-G",80,1],["2026-12-03","Ad","SHIPPED","Karnataka","RE22-G",110,1],["2026-12-03","Organic","SHIPPED","Maharashtra","RE22-G",110,1],["2026-12-03","Ad","CANCELLED","Maharashtra","RB09-G",99,1],["2026-12-03","Ad","CANCELLED","Maharashtra","RB19-G",123,1],["2026-12-03","Ad","READY_TO_SHIP","Assam","RE15-G",80,1],["2026-12-03","Ad","READY_TO_SHIP","West Bengal","RB16-G",200,1],["2026-12-03","Ad","READY_TO_SHIP","Karnataka","RB17-G",160,1],["2026-12-03","Ad","CANCELLED","Rajasthan","RE15-G",80,1],["2026-12-03","Organic","READY_TO_SHIP","Maharashtra","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Tamil Nadu","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Karnataka","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Delhi","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Tamil Nadu","RE77-G",265,1],["2026-12-03","Ad","READY_TO_SHIP","Telangana","RE22-G",110,1],["2026-12-03","Ad","CANCELLED","Gujarat","RE15-G",80,1],["2026-12-03","Ad","READY_TO_SHIP","Odisha","RE15-G",80,1],["2026-12-03","Ad","READY_TO_SHIP","Kerala","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","West Bengal","RB09-G",100,1],["2026-12-03","Ad","READY_TO_SHIP","Andhra Pradesh","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Maharashtra","RE22-G",110,1],["2026-12-03","Organic","READY_TO_SHIP","Maharashtra","RE22-G",110,1],["2026-12-03","Organic","READY_TO_SHIP","Kerala","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Maharashtra","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Madhya Pradesh","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Karnataka","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Telangana","RE22-G",110,1],["2026-12-03","Organic","READY_TO_SHIP","Kerala","RB19-G",123,1],["2026-12-03","Ad","READY_TO_SHIP","Tamil Nadu","RB16-G",200,1],["2026-12-03","Organic","READY_TO_SHIP","Maharashtra","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Madhya Pradesh","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Maharashtra","RE22-G",110,1],["2026-12-03","Ad","READY_TO_SHIP","Karnataka","RE22-G",110,1],["2026-12-03","Ad","CANCELLED","Uttar Pradesh","RE22-G",110,1]];   /* the data as it was at the previous Meesho upload, for the forecast "change since last upload" */
+const PREV_LABEL = "data to 3 Dec 2026";
+const INV = null;             /* stock from "Riga Inventory.xlsx": {asOf, items:{SKU:[on hand, in transit, arrival, lead days]}} or null */
+const PREV_INV = null;   /* the inventory used at the previous upload, for the change numbers */
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- hero text animation ---------- */
@@ -411,14 +477,17 @@ const fmtD = d => { const x=new Date(d+"T00:00:00"); return isNaN(x)?d:x.toLocal
 const seq = d3.interpolateRgbBasis(["#f8e9eb","#e3aab3","#c0566a","#9d2236","#5e1422"]);
 const EMPTY = "#f4eef0";
 
+function mapRows(rows){
+  return rows.filter(r=>!FROM_DATE||String(r[0]).slice(0,10)>=FROM_DATE).map(r=>{ const st = STATE_BY[norm(r[3])]; return {date:r[0],src:r[1],stat:(r[2]||"").toUpperCase(),state:st?st[1]:(r[3]||"Unknown"),code:st?st[0]:null,region:st?st[4]:"Other",sku:r[4],cat:catOf(r[4]),price:+r[5]||0,qty:+r[6]||1,val:(+r[5]||0)*(+r[6]||1)}; });
+}
 function load(rows,label){
-  ALL = rows.filter(r=>!FROM_DATE||String(r[0]).slice(0,10)>=FROM_DATE).map(r=>{ const st = STATE_BY[norm(r[3])]; return {date:r[0],src:r[1],stat:(r[2]||"").toUpperCase(),state:st?st[1]:(r[3]||"Unknown"),code:st?st[0]:null,region:st?st[4]:"Other",sku:r[4],cat:catOf(r[4]),price:+r[5]||0,qty:+r[6]||1,val:(+r[5]||0)*(+r[6]||1)}; });
+  ALL = mapRows(rows);
   LABEL = label;
   const dates=[...new Set(ALL.map(r=>r.date))].sort();
   if(dates.length){const mx=new Date(dates[dates.length-1]+"T00:00:00");mx.setDate(mx.getDate()-6);CUT7=isoLocal(mx);}
   setMonth(monthLabel(dates));
   document.getElementById("period").innerHTML = `${label} &nbsp;·&nbsp; ${ALL.length} orders &nbsp;·&nbsp; ${dates.length} day${dates.length>1?"s":""}`;
-  buildFilters(dates); ticker(); seal(); render();
+  buildFilters(dates); ticker(); seal(); render(); forecast();
 }
 function seal(){const el=document.getElementById("sealNum");d3.select(el).transition().delay(800).duration(2200).ease(d3.easeCubicOut).tween("t",()=>{const i=d3.interpolate(0,ALL.length);return t=>el.textContent=Math.round(i(t));});}
 function ticker(){
@@ -821,6 +890,261 @@ function tables(rows){
   document.getElementById("tblState").innerHTML=`<table><thead><tr><th>State</th><th>Region</th><th class="n">Orders</th><th class="n">Value</th><th class="n">Lost</th></tr></thead><tbody>${st.map(d=>`<tr><td><b>${d.k}</b></td><td>${d.reg}</td><td class="n">${d.n}</td><td class="n">${inr(d.val)}</td><td class="n">${d.c}</td></tr>`).join("")}</tbody></table>`;
 }
 
+/* ---------- FORECAST ----------
+   Base speed = last 7 days of orders (last 3 days count three times), ads and organic kept apart.
+   Flywheel: orders -> delivered (after ~7 days) -> ratings -> ranking -> more organic orders.
+   organic(t) = organic now x (ratings(t)/ratings now)^e   (capped at 6x)
+   ads(t)     = ads now x (1+drift)^t x (ratings ratio)^(e/4)   (better ratings make ads convert a bit better)   */
+const FC_SCEN = {cautious:{label:"Cautious",ad:-0.006,e:0.5,txt:"Ads slowly lose steam (−0.6% a day, like after the November spike) and ratings help only a little."},
+                 expected:{label:"Expected",ad:0,e:0.8,txt:"Ad orders hold at today's level, and ratings lift organic orders at a steady pace."},
+                 strong:{label:"Strong",ad:0.008,e:1.1,txt:"You raise the ad budget step by step (+0.8% a day) and ratings lift organic orders strongly."}};
+const FC_DEF = {R:104,lead:21,stock:{"RE22-G":[1400,0],"RE15-G":[150,300],"RB16-G":[200,250]},other:40,transit:{}};
+/* in transit Danish told us about (4 Dec 2026); used only while the Excel has no in-transit number for that SKU and nothing is typed */
+const TRANSIT_SEED = {"RE15-G":[300,""],"RB16-G":[250,""]};
+let FC = (()=>{try{return Object.assign(JSON.parse(JSON.stringify(FC_DEF)),JSON.parse(localStorage.getItem("rigaFc")||"{}"));}catch(e){return JSON.parse(JSON.stringify(FC_DEF));}})();
+let fcScen = "expected", fcTyping = null;
+const fcSave = () => { try{localStorage.setItem("rigaFc",JSON.stringify(FC));}catch(e){} };
+const addD = (d,n) => { const x=new Date(d+"T00:00:00"); x.setDate(x.getDate()+n); return isoLocal(x); };
+const monthEnd = d => { const x=new Date(d.slice(0,7)+"-01T00:00:00"); x.setMonth(x.getMonth()+1); x.setDate(0); return isoLocal(x); };
+const mName = d => new Date(d.slice(0,7)+"-01T00:00:00").toLocaleDateString("en-IN",{month:"long"});
+/* gentle season: Christmas / New Year gifting lift, then the early-January lull */
+const fcSeason = d => { const md=d.slice(5); return (md>="12-20"&&md<="12-31")?1.08:(md>="01-01"&&md<="01-07")?0.9:1; };
+const isDel = s => s==="DELIVERED"||s==="DOOR_STEP_EXCHANGED";
+
+function fcBase(data){
+  const dates=[...new Set(data.map(r=>r.date))].sort(), last=dates[dates.length-1], first=dates[0];
+  const byD=d3.rollup(data,v=>({n:v.length,ad:v.filter(r=>r.src==="Ad").length}),r=>r.date);
+  let wA=0,wO=0,ws=0; for(let i=0;i<7;i++){const o=byD.get(addD(last,-i))||{n:0,ad:0},w=i<3?3:1;wA+=o.ad*w;wO+=(o.n-o.ad)*w;ws+=w;}
+  const cut=addD(last,-14), closed=data.filter(r=>r.date<=cut), recent=data.filter(r=>r.date>cut);
+  const delRate=closed.length>=30?closed.filter(r=>isDel(r.stat)).length/closed.length:.74;
+  const lostRate=closed.length>=30?closed.filter(r=>LOST(r.stat)).length/closed.length:.25;
+  const cancRate=recent.length?recent.filter(r=>r.stat==="CANCELLED").length/recent.length:.12;
+  const delivered=data.filter(r=>isDel(r.stat)).length;
+  const ratePerDel=Math.min(.6,delivered?FC.R/delivered:.25);
+  /* SKU mix: last 14 days; last 3 days count x3, days 4-7 count x2 */
+  const mix=new Map(); data.filter(r=>r.date>cut).forEach(r=>mix.set(r.sku,(mix.get(r.sku)||0)+(r.date>addD(last,-3)?3:r.date>addD(last,-7)?2:1)));
+  const mixT=d3.sum([...mix.values()])||1; mix.forEach((v,k)=>mix.set(k,v/mixT));
+  const price=new Map(d3.rollups(data,v=>{const rv=v.filter(r=>r.date>addD(last,-30));return d3.mean(rv.length?rv:v,r=>r.val);},r=>r.sku));
+  const avgVal=d3.sum([...mix.entries()],([k,s])=>s*(price.get(k)||0));
+  const hist=[]; for(let d=first;d<=last;d=addD(d,1)){const o=byD.get(d)||{n:0,ad:0};hist.push({d,ad:o.ad,org:o.n-o.ad,n:o.n});}
+  const end=monthEnd(addD(monthEnd(last),1));
+  return {last,first,end,byD,A0:wA/ws,O0:wO/ws,delRate,lostRate,cancRate,delivered,ratePerDel,mix,price,avgVal,hist};
+}
+function fcRun(B,sc){
+  const S=FC_SCEN[sc], fc=new Map(), series=[]; let R=FC.R, t=0;
+  const on=d=>B.byD.has(d)?B.byD.get(d).n:(fc.get(d)||0);
+  for(let d=addD(B.last,1);d<=B.end;d=addD(d,1)){
+    t++; R+=on(addD(d,-7))*B.delRate*B.ratePerDel;
+    const ratio=R/FC.R, s=fcSeason(d);
+    const ad=B.A0*Math.pow(1+S.ad,t)*Math.pow(ratio,S.e/4)*s, org=B.O0*Math.min(6,Math.pow(ratio,S.e))*s;
+    fc.set(d,ad+org); series.push({d,ad,org,n:ad+org,R});
+  }
+  return series;
+}
+/* everything the forecast shows, worked out for one data set (today's, or the previous upload's) */
+function fcCalc(data,inv){
+  const B=fcBase(data), runs={}; Object.keys(FC_SCEN).forEach(k=>runs[k]=fcRun(B,k));
+  const S=runs[fcScen], m1=B.last.slice(0,7), m2=B.end.slice(0,7);
+  const sumM=(ser,m)=>d3.sum(ser.filter(x=>x.d.startsWith(m)),x=>x.n);
+  const act1=data.filter(r=>r.date.startsWith(m1)), act1V=d3.sum(act1,r=>r.val);
+  /* months[scenario][yyyy-mm] = {o,v} */
+  const months={}; Object.keys(FC_SCEN).forEach(k=>{const s=runs[k];
+    months[k]={[m1]:{o:act1.length+sumM(s,m1),v:act1V+sumM(s,m1)*B.avgVal,toCome:sumM(s,m1)},[m2]:{o:sumM(s,m2),v:sumM(s,m2)*B.avgVal}};});
+  const endS=S[S.length-1];
+  return {B,runs,S,m1,m2,act1,months,endS,speed:B.A0+B.O0,R:endS.R,orgShare:endS.org/endS.n,stock:fcStockRows(B,S,m1,m2,inv)};
+}
+/* ▲▼ change since the last upload, shown above a number */
+const dl=(cur,prev,fmt=v=>Math.round(v).toLocaleString("en-IN"),eps=.5)=>{
+  if(prev==null||cur==null||!isFinite(prev)||!isFinite(cur)) return "";
+  const d=cur-prev; if(Math.abs(d)<eps) return `<span class="dl flat">● 0</span>`;
+  return `<span class="dl ${d>0?"up":"dn"}">${d>0?"▲":"▼"} ${fmt(Math.abs(d))}</span>`; };
+const dlPts=(c,p)=>dl(c,p,v=>(v*100).toFixed(1)+" pts",.0005);
+const dlInr=(c,p)=>dl(c,p,inr,.5);
+const dDays=(a,b)=>Math.round((new Date(a+"T00:00:00")-new Date(b+"T00:00:00"))/864e5);
+const dlDate=(c,p)=>(!c||!p)?"":dl(dDays(c,p),0,v=>`${Math.round(v)} day${Math.round(v)===1?"":"s"}`,.5);
+let PREV_ALL=null;
+function forecast(){
+  const wrap=document.getElementById("fcAll");
+  if(FROM_DATE||ALL.length<50){wrap.style.display="none";document.getElementById("numIns").textContent="07";document.getElementById("numLed").textContent="08";return;}
+  wrap.style.display="";
+  const rI=document.getElementById("fcR"), lI=document.getElementById("fcLead");
+  if(document.activeElement!==rI) rI.value=FC.R; if(document.activeElement!==lI) lI.value=FC.lead;
+  d3.select("#fcScen").selectAll("button").data(Object.keys(FC_SCEN)).join("button").attr("class",k=>"chip"+(k===fcScen?" on":"")).text(k=>FC_SCEN[k].label)
+    .on("click",(e,k)=>{fcScen=k;forecast();});
+  if(PREV_ALL===null) PREV_ALL=mapRows(PREV_ROWS||[]);
+  const C=fcCalc(ALL,INV), P=PREV_ALL.length>=50?fcCalc(PREV_ALL,PREV_INV||INV):null;
+  const {B,runs,S,m1,m2,act1}=C, n1=mName(B.last), n2=mName(B.end), cur=[C.months[fcScen][m1],C.months[fcScen][m2]];
+  const pm=(k,m,f)=>P&&P.months[k][m]?P.months[k][m][f]:null;
+  const pk=k=>k==="lost"?(P?P.B.lostRate:null):null;
+  document.getElementById("fcMonths").textContent=`${n1} & ${n2} forecast`;
+  document.getElementById("fcDelta").innerHTML=P?`<span class="dl up">▲</span> <span class="dl dn">▼</span> The small numbers above each figure show <b>how much it changed since the last Meesho upload</b> (${PREV_LABEL||"previous file"}), for the same scenario and the same stock numbers.`:"";
+  /* intro */
+  document.getElementById("fcIntro").innerHTML=`<b>Right now Riga sells about ${C.speed.toFixed(0)} orders a day on Meesho</b>${P?` (${dl(C.speed,P.speed,v=>v.toFixed(1),.05)} since the last upload)`:""}: ${B.A0.toFixed(1)} from ads and ${B.O0.toFixed(1)} organic (based on the last 7 days, with the last 3 days counted three times). About <b>${pct(B.delRate)}</b> of orders get delivered, and roughly <b>1 in ${Math.round(1/B.ratePerDel)}</b> delivered orders leaves a rating (${FC.R} ratings from ${B.delivered} delivered orders). So every week of good sales adds ratings, ratings lift your ranking, and the ranking brings free organic orders. <b>${FC_SCEN[fcScen].label}:</b> ${FC_SCEN[fcScen].txt}`;
+  /* KPIs */
+  const kept=(v,lr)=>v*(1-lr);
+  const k=[[`${n1} orders`,Math.round(cur[0].o).toLocaleString("en-IN"),`${act1.length} done + ${Math.round(cur[0].toCome)} to come`,dl(cur[0].o,pm(fcScen,m1,"o"))],
+    [`${n1} value`,inr(cur[0].v),`kept ≈ ${inr(kept(cur[0].v,B.lostRate))}`,dlInr(cur[0].v,pm(fcScen,m1,"v"))],
+    [`${n2} orders`,Math.round(cur[1].o).toLocaleString("en-IN"),`${(cur[1].o/new Date(+m2.slice(0,4),+m2.slice(5),0).getDate()).toFixed(0)} a day on average`,dl(cur[1].o,pm(fcScen,m2,"o"))],
+    [`${n2} value`,inr(cur[1].v),`kept ≈ ${inr(kept(cur[1].v,B.lostRate))}`,dlInr(cur[1].v,pm(fcScen,m2,"v"))],
+    [`Ratings by ${fmtD(B.end)}`,Math.round(C.R).toLocaleString("en-IN"),`from ${FC.R} today`,P&&P.B.end===B.end?dl(C.R,P.R):""],
+    [`Organic share by ${fmtD(B.end)}`,pct(C.orgShare),`now ${pct(B.O0/(B.A0+B.O0))} · ${C.endS.org.toFixed(0)} free orders a day`,P&&P.B.end===B.end?dlPts(C.orgShare,P.orgShare):""]];
+  document.getElementById("fcKpis").innerHTML=k.map(d=>`<div class="kpi in"><div class="l">${d[0]}</div>${d[3]?`<div class="dlw">${d[3]}</div>`:""}<div class="v">${d[1]}</div><div class="n">${d[2]}</div></div>`).join("");
+  fcChart(B,runs); fcRatings(B,runs);
+  /* month table */
+  const td=(v,p,f)=>`<td class="n">${p==null?"":`<div class="dlw">${f===inr?dlInr(v,p):dl(v,p)}</div>`}${f(v)}</td>`, num=v=>Math.round(v).toLocaleString("en-IN");
+  document.getElementById("fcMonth").innerHTML=`<table><thead><tr><th>Scenario</th><th>Month</th><th class="n">Orders (units)</th><th class="n">Delivered</th><th class="n">Gross value</th><th class="n">Kept value</th></tr></thead><tbody>${Object.keys(FC_SCEN).map(s=>[m1,m2].map((m,i)=>{const r=C.months[s][m],po=pm(s,m,"o"),pv=pm(s,m,"v"),plr=P?P.B.lostRate:0;
+    return `<tr class="${s===fcScen?"sel":""}"><td>${i?"":"<b>"+FC_SCEN[s].label+"</b>"}</td><td>${mName(m+"-01")}</td>${td(r.o,po,num)}${td(r.o*(1-B.lostRate),po==null?null:po*(1-plr),num)}${td(r.v,pv,inr)}${td(r.v*(1-B.lostRate),pv==null?null:pv*(1-plr),inr)}</tr>`;}).join("")).join("")}</tbody></table>`;
+  fcStock(C,P,n1,n2);
+  /* how */
+  document.getElementById("fcHow").innerHTML=[
+    ["1 · Today's speed",`We take the last 7 days of orders. The last 3 days count three times, because they show where things are heading. Ads and organic are kept separate: today ${B.A0.toFixed(1)} + ${B.O0.toFixed(1)} a day.`],
+    ["2 · Orders turn into ratings",`About ${pct(B.delRate)} of orders get delivered, around 7 days after the order. About ${pct(B.ratePerDel)} of delivered orders leave a rating. So the forecast adds new ratings day by day.`],
+    ["3 · Ratings bring organic orders",`When your ratings double, organic orders grow about ${Math.round((Math.pow(2,FC_SCEN.cautious.e)-1)*100)}% (cautious), ${Math.round((Math.pow(2,FC_SCEN.expected.e)-1)*100)}% (expected) or ${Math.round((Math.pow(2,FC_SCEN.strong.e)-1)*100)}% (strong). This growth is capped at 6× today's level. Better ratings also help ads convert a little better.`],
+    ["4 · Season",`Orders get an 8% lift from 20–31 Dec for Christmas and New Year gifting, and a 10% dip from 1–7 Jan, when spending slows after the holidays.`],
+    ["5 · Value",`Each future order is valued at your recent SKU mix and price: about ${inr(B.avgVal)} per order (supplier price). ${pct(B.lostRate)} of orders are lost to cancellation or RTO, based on orders that are at least 2 weeks old.`],
+    ["6 · Stock",`${INV&&INV.items?`Stock on hand and in transit come from the Riga Inventory Excel (saved ${INV.asOf}). `:""}Stock leaves the shelf for every order except cancellations (${pct(B.cancRate)} recently). RTO parcels come back late and are not counted on. The cushion covers ${FC.lead} days of sales at the end-of-forecast speed, while new stock is on its way.`],
+    ["Keep in mind",`This is a model, not a promise. It assumes the star rating stays at 4.0 or above, stock never runs out and ad money keeps flowing. It updates itself every time you add a new Meesho file.`]
+  ].map(d=>`<div><b>${d[0]}</b><br>${d[1]}</div>`).join("");
+}
+function fcChart(B,runs){
+  const id="fcChart", w=W(id), h=330, m={t:26,r:14,b:42,l:46};
+  const S=runs[fcScen], all=B.hist.map(x=>({...x,f:false})).concat(S.map(x=>({...x,f:true})));
+  const x=d3.scaleBand(all.map(a=>a.d),[m.l,w-m.r]).padding(.18), bw=x.bandwidth();
+  const y=d3.scaleLinear([0,d3.max([...all.map(a=>a.n),...runs.strong.map(s=>s.n)])*1.08],[h-m.b,m.t]).nice();
+  const svg=d3.select("#"+id).selectAll("svg").data([0]).join("svg").attr("width",w).attr("height",h).attr("role","img").attr("aria-label","Daily orders, actual and forecast");
+  svg.selectAll("*").remove();
+  svg.append("g").attr("class","gridl").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(w-m.l-m.r)).tickFormat(""));
+  svg.append("g").attr("class","axis").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5)).call(g=>g.select(".domain").remove());
+  const ticks=all.map(a=>a.d).filter(d=>["01","08","15","22"].includes(d.slice(8)));
+  svg.append("g").attr("class","axis").attr("transform",`translate(0,${h-m.b})`).call(d3.axisBottom(x).tickValues(ticks).tickFormat(fmtD).tickSize(4));
+  const fx=svg.append("rect").attr("x",x(S[0].d)-bw*.1).attr("y",m.t-10).attr("width",w-m.r-x(S[0].d)+bw*.1).attr("height",h-m.b-m.t+10).attr("fill","var(--card2)");
+  svg.append("line").attr("x1",x(S[0].d)-bw*.1).attr("x2",x(S[0].d)-bw*.1).attr("y1",m.t-14).attr("y2",h-m.b).attr("stroke","var(--red)").attr("stroke-dasharray","3 3");
+  svg.append("text").attr("x",x(S[0].d)+4).attr("y",m.t-2).text("Forecast →").style("fill","var(--red)").style("font-weight",700);
+  svg.append("text").attr("x",x(S[0].d)-8).attr("y",m.t-2).attr("text-anchor","end").text("← Actual").style("font-weight",700);
+  const g=svg.selectAll("g.b").data(all).join("g").attr("class","b").attr("transform",d=>`translate(${x(d.d)},0)`);
+  g.append("rect").attr("width",bw).attr("rx",Math.min(3,bw/3)).attr("fill",d=>d.f?"#e3aab3":"var(--ad)").attr("y",h-m.b).attr("height",0)
+    .transition().duration(RM?0:900).delay((d,i)=>RM?0:i*8).attr("y",d=>y(d.ad)).attr("height",d=>y(0)-y(d.ad));
+  g.append("rect").attr("width",bw).attr("rx",Math.min(3,bw/3)).attr("fill",d=>d.f?"#d9d0cc":"var(--org)").attr("y",d=>y(0)).attr("height",0)
+    .transition().duration(RM?0:900).delay((d,i)=>RM?0:i*8).attr("y",d=>y(d.n)).attr("height",d=>y(d.ad)-y(d.n));
+  ["cautious","strong"].forEach(k=>{ if(k===fcScen) return;
+    const p=svg.append("path").datum(runs[k]).attr("fill","none").attr("stroke","var(--ink)").attr("stroke-width",1.6).attr("stroke-dasharray","5 4").attr("opacity",.7)
+      .attr("d",d3.line().x(d=>x(d.d)+bw/2).y(d=>y(d.n)).curve(d3.curveMonotoneX));
+    const e=runs[k][runs[k].length-1]; svg.append("text").attr("x",x(e.d)+bw/2).attr("y",y(e.n)-6).attr("text-anchor","end").text(FC_SCEN[k].label).style("font-weight",700);});
+  if(fcScen!=="expected"){const p=runs.expected,e=p[p.length-1];svg.append("path").datum(p).attr("fill","none").attr("stroke","var(--red)").attr("stroke-width",1.6).attr("stroke-dasharray","5 4").attr("d",d3.line().x(d=>x(d.d)+bw/2).y(d=>y(d.n)).curve(d3.curveMonotoneX));svg.append("text").attr("x",x(e.d)+bw/2).attr("y",y(e.n)-6).attr("text-anchor","end").text("Expected").style("fill","var(--red)").style("font-weight",700);}
+  svg.selectAll("rect.hit").data(all).join("rect").attr("class","hit").attr("x",d=>x(d.d)-x.step()*x.paddingInner()/2).attr("y",m.t).attr("width",x.step()).attr("height",h-m.b-m.t).attr("fill","transparent")
+    .on("mousemove",(e,d)=>{const r=[["Ad orders",d.ad.toFixed(d.f?1:0)],["Organic",d.org.toFixed(d.f?1:0)],["Total",d.n.toFixed(d.f?1:0)]];
+      if(d.f){const i=S.findIndex(s=>s.d===d.d);r.push(["Cautious – strong",`${runs.cautious[i].n.toFixed(0)} – ${runs.strong[i].n.toFixed(0)}`],["Ratings by then",Math.round(d.R)]);}
+      showTip(e,(d.f?"Forecast · ":"")+fmtD(d.d),r);}).on("mouseleave",hideTip);
+}
+function fcRatings(B,runs){
+  const id="fcRate", w=W(id), h=240, m={t:18,r:70,b:34,l:44};
+  const x=d3.scaleTime([new Date(B.last+"T00:00:00"),new Date(B.end+"T00:00:00")],[m.l,w-m.r]);
+  const y=d3.scaleLinear([0,d3.max(runs.strong,d=>d.R)*1.08],[h-m.b,m.t]).nice();
+  const svg=d3.select("#"+id).selectAll("svg").data([0]).join("svg").attr("width",w).attr("height",h);
+  svg.selectAll("*").remove();
+  svg.append("g").attr("class","gridl").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(w-m.l-m.r)).tickFormat(""));
+  svg.append("g").attr("class","axis").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5)).call(g=>g.select(".domain").remove());
+  svg.append("g").attr("class","axis").attr("transform",`translate(0,${h-m.b})`).call(d3.axisBottom(x).ticks(5).tickFormat(d3.timeFormat("%d %b")));
+  Object.keys(FC_SCEN).forEach(k=>{const on=k===fcScen,data=[{d:B.last,R:FC.R}].concat(runs[k]);
+    const p=svg.append("path").datum(data).attr("fill","none").attr("stroke",on?"var(--red)":"#cfb9bd").attr("stroke-width",on?3:1.6)
+      .attr("d",d3.line().x(d=>x(new Date(d.d+"T00:00:00"))).y(d=>y(d.R)).curve(d3.curveMonotoneX));
+    if(!RM&&on){const L=p.node().getTotalLength();p.attr("stroke-dasharray",L).attr("stroke-dashoffset",L).transition().duration(1600).attr("stroke-dashoffset",0);}
+    const e=data[data.length-1]; svg.append("text").attr("x",w-m.r+6).attr("y",y(e.R)).attr("dy",".35em").text(`${FC_SCEN[k].label} ${Math.round(e.R)}`).style("fill",on?"var(--red)":"var(--mute)").style("font-weight",on?700:500);});
+  const S=runs[fcScen], e=S[S.length-1], mid=S.find(s=>s.d===monthEnd(B.last))||S[0];
+  document.getElementById("fcRateN").innerHTML=`<div><b>${Math.round(mid.R)}</b>ratings by ${fmtD(mid.d)}</div><div><b>${Math.round(e.R)}</b>ratings by ${fmtD(e.d)}</div><div><b>${B.O0.toFixed(1)} → ${e.org.toFixed(1)}</b>free (organic) orders a day</div>`;
+}
+/* stock source: the Riga Inventory Excel (read by /meesho) or, if that is missing, the typed-in boxes */
+const skuKey = s => (s||"").replace(/\s+/g,"").toUpperCase();
+function invMap(inv){ if(!inv||!inv.items) return null; const m=new Map();
+  Object.entries(inv.items).forEach(([k,v])=>m.set(skuKey(k),{onHand:+v[0]||0,transit:+v[1]||0,arrive:v[2]||"",lead:+v[3]||null,found:true})); return m; }
+function fcStockRows(B,S,m1,m2,inv){
+  const ship=1-B.cancRate, endRate=d3.mean(S.slice(-7),s=>s.n), rows=new Map(), im=invMap(inv);
+  /* in transit: typed on the page > Excel > what Danish told us */
+  const tr=(k,x)=>{ const t=(FC.transit||{})[skuKey(k)];
+    if(t&&t[0]!==""&&t[0]!=null) return {...x,transit:Math.max(0,+t[0]||0),arrive:t[1]||"",trSrc:"typed",xlTransit:x.transit};
+    if(x.transit) return {...x,trSrc:"excel",xlTransit:x.transit};
+    const s=TRANSIT_SEED[k]; return s?{...x,transit:s[0],arrive:s[1],trSrc:"seed",xlTransit:0}:{...x,trSrc:"",xlTransit:0}; };
+  const src=k=>{ if(im) return tr(k,im.get(skuKey(k))||{onHand:0,transit:0,arrive:"",lead:null,found:false});
+    const st=FC.stock[k]||[FC.other,0]; return {onHand:+st[0]||0,transit:+st[1]||0,arrive:"",lead:null,found:true,st}; };
+  const keys=im?[...B.mix.keys()]:[...new Set([...B.mix.keys(),...Object.keys(FC.stock)])];
+  keys.map(k=>({k,s:B.mix.get(k)||0})).sort((a,b)=>b.s-a.s).forEach(({k,s})=>{
+    const x=src(k), lead=x.lead||FC.lead, have=x.onHand+x.transit;
+    const need1=d3.sum(S.filter(y=>y.d.startsWith(m1)),y=>y.n)*s*ship, need2=d3.sum(S.filter(y=>y.d.startsWith(m2)),y=>y.n)*s*ship;
+    const buf=endRate*s*ship*lead, need=need1+need2+buf, gap=have-need;
+    /* walk day by day; stock in transit joins on its arrival date (or at once if no date is given) */
+    let added=!x.arrive||!x.transit, left=x.onHand+(added?x.transit:0), out=null;
+    for(const y of S){ if(!added&&y.d>=x.arrive){left+=x.transit;added=true;} left-=y.n*s*ship; if(left<0){out=y.d;break;} }
+    if(!added) left+=x.transit;
+    if(!out&&s>0){const extra=Math.floor(left/(endRate*s*ship));out=extra<400?addD(B.end,extra+1):null;}
+    rows.set(k,{k,s,...x,lead,need1,need2,buf,need,gap,out,orderBy:out?addD(out,-lead):null,daily:(B.A0+B.O0)*s});});
+  return rows;
+}
+function fcStock(C,P,n1,n2){
+  const B=C.B, rows=[...C.stock.values()], today=isoLocal(new Date()), fromXl=!!(INV&&INV.items);
+  const pr=k=>P?P.stock.get(k):null;
+  /* same month in both? (the "rest of month" and "next month" columns only compare like with like) */
+  const same=P&&P.m1===C.m1&&P.m2===C.m2;
+  const cell=(k,i,v)=>`<input class="stk" type="number" min="0" step="1" data-k="${k}" data-i="${i}" value="${v}" aria-label="${k} ${i?"en route":"on hand"}">`;
+  const w=s=>s?`<div class="dlw">${s}</div>`:"";
+  const buyCell=(r,p)=>{
+    const isBuy=r.gap<0, v=isBuy?Math.ceil(-r.gap):Math.floor(r.gap);
+    let d=""; if(p){const pBuy=p.gap<0, pv=pBuy?Math.ceil(-p.gap):Math.floor(p.gap);
+      d=pBuy===isBuy?dl(v,pv):`<span class="dl flat">was ${pBuy?"Buy":"Spare"} ${pv}</span>`;}
+    return `<td class="n ${isBuy?"bad":"good"}">${w(d)}${isBuy?"Buy":"Spare"} ${v}</td>`;};
+  const stockCells=(r,p)=>fromXl
+    ? `<td class="n">${w(p?dl(r.onHand,p.onHand):"")}${r.found?r.onHand.toLocaleString("en-IN"):`<span class="dl dn" title="This SKU has no stock number in the Excel">not in Excel</span>`}</td>
+       <td class="n">${w(p?dl(r.transit,p.transit):"")}<input class="stk tr" type="number" min="0" step="1" data-k="${skuKey(r.k)}" value="${r.transit||""}" placeholder="0" aria-label="${r.k} in transit units"><input class="stk trd" type="date" data-k="${skuKey(r.k)}" value="${r.arrive||""}" aria-label="${r.k} arrival date" title="Arrival date (leave empty if unknown)"><div class="fcnote" style="margin:0;font-size:11.5px">${r.trSrc==="typed"?`typed · Excel: ${r.xlTransit||0}`:r.trSrc==="excel"?"from Excel":r.trSrc==="seed"?"from what you told us":""}</div></td>`
+    : `<td class="n">${cell(r.k,0,r.st[0])}</td><td class="n">${cell(r.k,1,r.st[1])}</td>`;
+  document.getElementById("fcStockQ").innerHTML=fromXl
+    ? `How much of each SKU you need until the end of the forecast, plus a cushion to cover the restock time. <b>Stock comes from the "Riga Inventory" Excel</b> (saved ${INV.asOf}). To change it, update the Excel and run <b>/meesho</b>.`
+    : `How much of each SKU you need until the end of the forecast, plus a cushion to cover the restock time. The Riga Inventory Excel was not found, so type your real stock into the boxes. They are saved in this browser.`;
+  document.getElementById("fcStock").innerHTML=`<table><thead><tr><th>SKU</th><th>Product</th><th class="n">Share</th><th class="n">Sells / day now</th><th class="n">Need rest of ${n1}</th><th class="n">Need ${n2}</th><th class="n">Cushion (restock time)</th><th class="n">Total need</th><th class="n">On hand</th><th class="n">In transit</th><th class="n">Buy / spare</th><th>Runs out</th><th>Order by</th></tr></thead><tbody>${
+    rows.map(r=>{const p=pr(r.k);return `<tr><td><b>${r.k}</b></td><td>${nm(r.k)}</td>
+      <td class="n">${w(p?dlPts(r.s,p.s):"")}${pct(r.s)}</td>
+      <td class="n">${w(p?dl(r.daily,p.daily,v=>v.toFixed(1),.05):"")}${r.daily.toFixed(1)}</td>
+      <td class="n">${w(p&&same?dl(r.need1,p.need1):"")}${Math.round(r.need1)}</td>
+      <td class="n">${w(p&&same?dl(r.need2,p.need2):"")}${Math.round(r.need2)}</td>
+      <td class="n">${w(p?dl(r.buf,p.buf):"")}${Math.round(r.buf)}${r.lead!==FC.lead?`<div class="fcnote" style="margin:0;font-size:12px">${r.lead} days</div>`:""}</td>
+      <td class="n">${w(p&&same?dl(r.need,p.need):"")}<b>${Math.round(r.need)}</b></td>
+      ${stockCells(r,p)}
+      ${buyCell(r,p)}
+      <td>${w(p?dlDate(r.out,p.out):"")}${r.out?fmtD(r.out):"Not before Feb"}</td>
+      <td class="${r.orderBy&&r.orderBy<=today?"bad":""}">${w(p?dlDate(r.orderBy,p.orderBy):"")}${r.orderBy?(r.orderBy<=today?"Now":fmtD(r.orderBy)):"—"}</td></tr>`;}).join("")}</tbody></table>`;
+  const buy=rows.filter(r=>r.gap<0), missing=rows.filter(r=>!r.found), noTr=fromXl&&!rows.some(r=>r.transit);
+  document.getElementById("fcStockN").innerHTML=`Scenario: <b>${FC_SCEN[fcScen].label}</b>. Stock left on the shelf for orders, minus the ${pct(B.cancRate)} that get cancelled. ${fromXl?`Restock time is ${FC.lead} days unless the Excel gives a supplier lead time for that SKU.`:`SKUs you did not type a number for are set to ${FC.other} units.`} ${buy.length?`<b style="color:var(--bad)">${buy.length} SKU${buy.length>1?"s":""} need buying: ${buy.map(r=>`${r.k} (${Math.ceil(-r.gap)})`).join(", ")}.</b>`:"<b style=\"color:var(--ok)\">Every SKU is covered.</b>"}${missing.length?` <b style="color:var(--bad)">Not in the Excel (counted as 0): ${missing.map(r=>r.k).join(", ")}.</b>`:""}${noTr?` "In transit" is empty in the Excel, so the in-transit numbers here are typed on this page.`:""} <b>In transit is editable:</b> type units and an arrival date. It is saved in this browser and wins over the Excel. Clear the units box to go back to the Excel number. In-transit stock joins on its arrival date, or at once if no date is given. For dates, ▲ means later (more time), ▼ means sooner.`;
+  /* typed in-transit: saved in this browser; clear the units box to go back to the Excel */
+  /* In transit is typed here. Saving redraws the table, so we put the cursor back into whichever box you are in
+     (target = the box you are moving to, if you just clicked another one). */
+  const box=el=>el&&el.matches&&el.matches("#fcStock input.tr, #fcStock input.trd")?{c:el.classList.contains("trd")?"trd":"tr",k:el.dataset.k}:null;
+  const saveTr=(k,target)=>{
+    const q=document.querySelector(`#fcStock input.tr[data-k="${k}"]`), d=document.querySelector(`#fcStock input.trd[data-k="${k}"]`);
+    if(!q||!d) return;
+    const qv=q.value.trim(), dv=d.value, old=(FC.transit||{})[k];
+    if(qv===""&&dv===""){ if(!old) return; delete FC.transit[k]; }
+    else { const nv=[Math.max(0,+qv||0),dv]; if(old&&old[0]===nv[0]&&(old[1]||"")===nv[1]) return; FC.transit=FC.transit||{}; FC.transit[k]=nv; }
+    const keep=box(target||document.activeElement), caret=keep&&keep.c==="tr"&&target==null;
+    fcSave(); forecast();
+    if(keep){ const el=document.querySelector(`#fcStock input.${keep.c}[data-k="${keep.k}"]`); if(el){ el.focus(); if(caret){const v=el.value; el.value=""; el.value=v;} } }
+  };
+  const dateOk=v=>v===""||(+v.slice(0,4)>=2020&&+v.slice(0,4)<=2100);
+  document.querySelectorAll("#fcStock input.tr").forEach(inp=>{
+    const k=inp.dataset.k;
+    /* updates while you type, after a short pause */
+    inp.addEventListener("input",()=>{ clearTimeout(fcTyping); fcTyping=setTimeout(()=>saveTr(k),450); });
+    /* leaving the box saves at once, and the cursor lands in the box you clicked */
+    inp.addEventListener("blur",e=>{ clearTimeout(fcTyping); saveTr(k,e.relatedTarget||document.body); });
+  });
+  document.querySelectorAll("#fcStock input.trd").forEach(inp=>{
+    const k=inp.dataset.k;
+    /* Chrome fires "change" after each part of the date (day, month, each year digit): wait until the year is real */
+    inp.addEventListener("change",()=>{ clearTimeout(fcTyping); if(dateOk(inp.value)) fcTyping=setTimeout(()=>saveTr(k),900); });
+    inp.addEventListener("blur",e=>{ clearTimeout(fcTyping); if(dateOk(inp.value)) saveTr(k,e.relatedTarget||document.body); });
+  });
+  document.querySelectorAll("#fcStock input.stk:not(.tr):not(.trd)").forEach(inp=>inp.addEventListener("change",()=>{const k=inp.dataset.k,i=+inp.dataset.i;FC.stock[k]=FC.stock[k]||[FC.other,0];FC.stock[k][i]=Math.max(0,+inp.value||0);fcSave();forecast();}));
+}
+document.getElementById("fcR").addEventListener("change",e=>{FC.R=Math.max(1,+e.target.value||FC_DEF.R);fcSave();forecast();});
+document.getElementById("fcLead").addEventListener("change",e=>{FC.lead=Math.max(0,+e.target.value||0);fcSave();forecast();});
+
 /* charts draw when scrolled into view, so the animation is seen */
 const seen=new Set();
 const CHARTS={map:r=>{map(r);regions(r);states(r);},daily,weekday,cats,catdate,donut,status:()=>status(rowsF()),sku,cancel,price,adsku,matrix,bell1,bell2};
@@ -848,7 +1172,7 @@ document.getElementById("file").addEventListener("change",e=>{
 
 document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
 Object.keys(CHARTS).forEach(id=>cio.observe(document.getElementById(id)));
-let rt,lw=innerWidth; addEventListener("resize",()=>{if(innerWidth===lw)return;lw=innerWidth;clearTimeout(rt);rt=setTimeout(render,250);});
+let rt,lw=innerWidth; addEventListener("resize",()=>{if(innerWidth===lw)return;lw=innerWidth;clearTimeout(rt);rt=setTimeout(()=>{render();forecast();},250);});
 load(DEFAULT_ROWS,DEFAULT_LABEL);
 </script>
 </body>
